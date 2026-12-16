@@ -696,16 +696,48 @@ printContainer.querySelectorAll("h1").forEach(h => {
                 await new Promise(resolve => setTimeout(resolve, 500));
             }
 
-            const codeBlocks = printContainer.querySelectorAll('pre, code');
+            const codeBlocks = printContainer.querySelectorAll('pre');
             codeBlocks.forEach(block => {
                 block.style.fontSize = '10pt';
                 block.style.overflow = 'hidden';
                 block.style.whiteSpace = 'pre-wrap';
-                block.style.wordWrap = 'break-word';
+                block.style.overflowWrap = 'anywhere';
+                block.style.wordBreak = 'normal';
+                block.style.textIndent = '0';
                 block.style.border = '1px solid #ccc';
                 block.style.padding = '8px';
                 block.style.borderRadius = '3px';
                 block.style.backgroundColor = '#f8f8f8';
+
+                block.querySelectorAll('code').forEach(code => {
+                    code.style.fontSize = 'inherit';
+                    code.style.whiteSpace = 'pre-wrap';
+                    code.style.overflowWrap = 'anywhere';
+                    code.style.wordBreak = 'normal';
+                    code.style.textIndent = '0';
+                    code.style.border = '0';
+                    code.style.padding = '0';
+                    code.style.borderRadius = '0';
+                    code.style.backgroundColor = 'transparent';
+                });
+            });
+
+            printContainer.querySelectorAll('code').forEach(code => {
+                if (code.closest('pre')) return;
+
+                code.style.fontSize = '10pt';
+                code.style.display = 'inline';
+                code.style.position = 'static';
+                code.style.verticalAlign = 'baseline';
+                code.style.whiteSpace = 'pre-wrap';
+                code.style.overflowWrap = 'anywhere';
+                code.style.wordBreak = 'break-word';
+                code.style.border = '0';
+                code.style.padding = '0';
+                code.style.margin = '0';
+                code.style.borderRadius = '0';
+                code.style.backgroundColor = 'transparent';
+                code.style.boxShadow = 'none';
             });
 
             const { jsPDF } = jspdf;

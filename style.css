@@ -333,7 +333,10 @@ html {
     padding: 0.2em 0.4em;
     border-radius: 3px;
     font-size: 85%;
-    white-space: nowrap;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     font-weight: normal;
 }
 
@@ -344,6 +347,10 @@ html {
     border-radius: 3px;
     font-family: 'Fira Code', monospace;
     font-size: 85%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
 }
 
 #preview-content pre {

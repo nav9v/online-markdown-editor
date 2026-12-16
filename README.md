@@ -1,9 +1,8 @@
-# Markdown Editor With Better Complex Math Equation Support .
+# Markdown Editor With Better Complex Math Equation Support.
 
 This is a little Markdown editor [Try here](https://nav9v.github.io/online-markdown-editor). It's designed to handle a bunch of cool stuff, making it easy to write and preview your documents.
 
 ![Preview](https://github.com/user-attachments/assets/beaf8c9e-7cd7-4a57-b9f1-78770c772f96)
-
 
 ## Unlike other Markdown preview apps, this one can render almost all LLM-generated output including math formulas, equations, and tables - directly in Markdown.
 
@@ -26,7 +25,6 @@ Quick rundown of the features:
     *   **Save as MD:** Download the raw Markdown text you typed.
     *   **Save as TXT:** Get a plain text file.
 *   **Custom Preview Styles:** Want the preview to look a bit different? Hit the "Custom CSS" button and add your own CSS rules to tweak the appearance.
-
 
 ## How to Run It Locally 🚀
 
