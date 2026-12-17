@@ -652,142 +652,163 @@ const Editor = {
         const previewContent = this.elements.previewContent;
         if (!previewContent) return;
 
-        const downloadBtn = this.elements.downloadPdfBtn || document.getElementById('btn-download-pdf-mobile');
-        if (downloadBtn) {
-            downloadBtn.textContent = 'Generating...';
-            downloadBtn.disabled = true;
-        }
+        const downloadButtons = [
+            this.elements.downloadPdfBtn,
+            document.getElementById('btn-download-pdf-mobile')
+        ].filter(Boolean);
+        if (downloadButtons.some(button => button.disabled)) return;
+        downloadButtons.forEach(button => {
+            button.textContent = 'Generating...';
+            button.disabled = true;
+        });
+
+        const exportContainer = document.createElement('div');
+        const imageUrls = [];
 
         try {
-            const printContainer = document.createElement('div');
-printContainer.className = 'pdf-container';
-printContainer.innerHTML = previewContent.innerHTML;
-
-// 💥 Force inline span layout for all h1s (PDF workaround)
-printContainer.querySelectorAll("h1").forEach(h => {
-    const text = h.textContent;
-    h.innerHTML = ''; // clear
-    text.split(' ').forEach(word => {
-        const span = document.createElement('span');
-        span.textContent = word + ' ';
-        span.style.display = 'inline-block';
-        span.style.marginRight = '0.25em';
-        h.appendChild(span);
-    });
-    h.style.fontFamily = "Arial, sans-serif";
-    h.style.fontSize = "24pt";
-    h.style.fontWeight = "bold";
-});
-            printContainer.style.width = '650px';
-            printContainer.style.backgroundColor = 'white';
-            printContainer.style.color = 'black';
-            printContainer.style.padding = '40px';
-            printContainer.style.fontSize = '12pt';
-            printContainer.style.lineHeight = '1.4';
-            printContainer.style.position = 'absolute';
-            printContainer.style.top = '0';
-            printContainer.style.left = '-9999px';
-            document.body.appendChild(printContainer);
-
-            if (this.state.currentMathEngine === 'mathjax' && typeof MathJax !== 'undefined') {
-                await new Promise((resolve) => {
-                    MathJax.Hub.Queue(["Typeset", MathJax.Hub, printContainer], resolve);
-                });
-                await new Promise(resolve => setTimeout(resolve, 500));
+            if (this.elements.textarea.value !== this.state.lastText) {
+                this.UpdatePreview();
             }
-
-            const codeBlocks = printContainer.querySelectorAll('pre');
-            codeBlocks.forEach(block => {
-                block.style.fontSize = '10pt';
-                block.style.overflow = 'hidden';
-                block.style.whiteSpace = 'pre-wrap';
-                block.style.overflowWrap = 'anywhere';
-                block.style.wordBreak = 'normal';
-                block.style.textIndent = '0';
-                block.style.border = '1px solid #ccc';
-                block.style.padding = '8px';
-                block.style.borderRadius = '3px';
-                block.style.backgroundColor = '#f8f8f8';
-
-                block.querySelectorAll('code').forEach(code => {
-                    code.style.fontSize = 'inherit';
-                    code.style.whiteSpace = 'pre-wrap';
-                    code.style.overflowWrap = 'anywhere';
-                    code.style.wordBreak = 'normal';
-                    code.style.textIndent = '0';
-                    code.style.border = '0';
-                    code.style.padding = '0';
-                    code.style.borderRadius = '0';
-                    code.style.backgroundColor = 'transparent';
-                });
-            });
-
-            printContainer.querySelectorAll('code').forEach(code => {
-                if (code.closest('pre')) return;
-
-                code.style.fontSize = '10pt';
-                code.style.display = 'inline';
-                code.style.position = 'static';
-                code.style.verticalAlign = 'baseline';
-                code.style.whiteSpace = 'pre-wrap';
-                code.style.overflowWrap = 'anywhere';
-                code.style.wordBreak = 'break-word';
-                code.style.border = '0';
-                code.style.padding = '0';
-                code.style.margin = '0';
-                code.style.borderRadius = '0';
-                code.style.backgroundColor = 'transparent';
-                code.style.boxShadow = 'none';
-            });
+            const mathJax = this.state.currentMathEngine === 'mathjax' && window.MathJax?.Hub;
+            if (mathJax) {
+                await new Promise(resolve => mathJax.Queue(resolve));
+            }
 
             const { jsPDF } = jspdf;
             const pdf = new jsPDF('p', 'pt', 'a4');
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const pageHeight = pdf.internal.pageSize.getHeight();
             const margin = 40;
-            const contentWidth = pageWidth - (margin * 2);
-            const pdfOptions = {
-                scale: 2,
-                useCORS: true,
-                allowTaint: true,
-                backgroundColor: '#ffffff',
-                logging: false,
-            };
+            const contentWidth = pdf.internal.pageSize.getWidth() - 2 * margin;
+            const contentHeight = pdf.internal.pageSize.getHeight() - 2 * margin;
+            const captureWidth = Math.floor(contentWidth * 96 / 72);
+            const pointsPerPixel = contentWidth / captureWidth;
+            const captureHeight = Math.floor(contentHeight / pointsPerPixel);
 
-            const canvas = await html2canvas(printContainer, pdfOptions);
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
-            const imgWidth = contentWidth;
-            const ratio = canvas.height / canvas.width;
-            const imgHeight = contentWidth * ratio;
+            exportContainer.className = 'pdf-container';
+            exportContainer.style.width = `${captureWidth}px`;
+            exportContainer.innerHTML = previewContent.innerHTML;
+            document.body.appendChild(exportContainer);
 
-            const pageInnerHeight = pageHeight - (margin * 2);
-            let heightLeft = imgHeight;
-            let position = margin;
-            let pageCount = 1;
+            const previewImages = previewContent.querySelectorAll('img');
+            const exportImages = exportContainer.querySelectorAll('img');
+            await Promise.all(Array.from(exportImages, (image, index) => {
+                const source = previewImages[index].currentSrc || image.getAttribute('src');
+                return this._preparePdfImage(image, source, captureHeight, imageUrls);
+            }));
 
-            pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-            heightLeft -= pageInnerHeight;
-
-            while (heightLeft > 0) {
-                pageCount++;
-                position = heightLeft - imgHeight + margin;
-                pdf.addPage();
-                pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-                heightLeft -= pageInnerHeight;
+            if (mathJax) {
+                await new Promise(resolve => mathJax.Queue(['Typeset', mathJax, exportContainer], resolve));
             }
+            await document.fonts.ready;
 
+            const pageEnds = this._getPdfPageEnds(exportContainer, captureHeight);
+            let pageTop = 0;
+            for (const pageEnd of pageEnds) {
+                const height = pageEnd - pageTop;
+                // Capture only this page's content so adjacent pages cannot paint into its margins.
+                const canvas = await html2canvas(exportContainer, {
+                    y: pageTop,
+                    width: captureWidth,
+                    height,
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+                if (pageTop > 0) pdf.addPage();
+                pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG',
+                    margin, margin, contentWidth, height * pointsPerPixel);
+                pageTop = pageEnd;
+            }
             pdf.save(filename);
-            document.body.removeChild(printContainer);
-
         } catch (error) {
-            console.error("Error generating PDF:", error);
+            console.error('Error generating PDF:', error);
             alert(`Error generating PDF: ${error.message || 'Unknown error'}`);
         } finally {
-            if (downloadBtn) {
-                downloadBtn.textContent = 'Save as PDF';
-                downloadBtn.disabled = false;
-            }
+            exportContainer.remove();
+            imageUrls.forEach(url => URL.revokeObjectURL(url));
+            downloadButtons.forEach(button => {
+                button.textContent = 'Save as PDF';
+                button.disabled = false;
+            });
         }
+    },
+
+    _preparePdfImage: async function (image, source, pageHeight, imageUrls) {
+        try {
+            if (!source) throw new Error('Missing image source');
+            const url = new URL(source, document.baseURI);
+            let imageSrc = url.href;
+
+            if (url.protocol === 'https:' || url.protocol === 'http:') {
+                // GitHub's public attachment redirects lack CORS headers. Relay only canonical attachment URLs.
+                const githubAttachment = /^https:\/\/github\.com\/user-attachments\/assets\/[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+                if (githubAttachment.test(url.href)) {
+                    imageSrc = `https://wsrv.nl/?url=${encodeURIComponent(url.href)}`;
+                }
+
+                const response = await fetch(imageSrc, {
+                    referrerPolicy: 'no-referrer',
+                    signal: AbortSignal.timeout(15000)
+                });
+                if (!response.ok) throw new Error('Image request failed');
+                imageSrc = URL.createObjectURL(await response.blob());
+                imageUrls.push(imageSrc);
+            }
+
+            image.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
+            image.removeAttribute('srcset');
+            image.loading = 'eager';
+            image.src = imageSrc;
+            await image.decode();
+
+            const imageAspectRatio = image.naturalWidth / image.naturalHeight;
+            // Leave room for rounding the image's bounds to whole capture pixels.
+            const maxWidth = Math.max(1, Math.floor((pageHeight - 1) * imageAspectRatio));
+            image.style.maxWidth = `min(100%, ${maxWidth}px)`;
+            image.style.height = 'auto';
+        } catch {
+            const placeholder = document.createElement('span');
+            placeholder.textContent = image.alt ? `[Image unavailable: ${image.alt}]` : '[Image unavailable]';
+            image.replaceWith(placeholder);
+        }
+    },
+
+    _getPdfPageEnds: function (container, pageHeight) {
+        const bounds = container.getBoundingClientRect();
+        const contentHeight = Math.max(1, Math.ceil(bounds.height));
+        const ranges = [];
+        const keepTogether = rect => {
+            const top = Math.floor(rect.top - bounds.top);
+            const bottom = Math.ceil(rect.bottom - bounds.top);
+            if (rect.width && bottom > top && bottom - top <= pageHeight) {
+                ranges.push({ top, bottom });
+            }
+        };
+
+        container.querySelectorAll('img, svg').forEach(element => keepTogether(element.getBoundingClientRect()));
+        const textNodes = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        while (textNodes.nextNode()) {
+            if (!textNodes.currentNode.textContent.trim()) continue;
+            range.selectNodeContents(textNodes.currentNode);
+            Array.from(range.getClientRects()).forEach(keepTogether);
+        }
+        ranges.sort((a, b) => b.top - a.top);
+
+        const pageEnds = [];
+        for (let top = 0; top < contentHeight;) {
+            let bottom = Math.min(top + pageHeight, contentHeight);
+            if (bottom < contentHeight) {
+                // Move a break above each line or image that it would cut through.
+                for (const range of ranges) {
+                    if (range.top <= top) break;
+                    if (range.top < bottom && range.bottom > bottom) bottom = range.top;
+                }
+            }
+            pageEnds.push(bottom);
+            top = bottom;
+        }
+        return pageEnds;
     },
 
     EscapeHtml: function (str) {

@@ -21,7 +21,7 @@ Quick rundown of the features:
 *   **Mermaid Diagrams:** Create flowcharts, sequence diagrams, and more directly in your Markdown using Mermaid syntax (just use a ```mermaid code block).
 *   **Footnotes:** Easily add footnotes[^1] using the standard Markdown syntax (requires `markdown-it` engine).
 *   **Download Your Work:**
-    *   **Save as PDF:** Get a PDF version of your rendered preview.
+    *   **Save as PDF:** Export your rendered preview with images and consistent page margins. The browser uses `html2canvas` (1.4.1) to capture the preview one page at a time and `jsPDF` (2.5.1) to place each capture as a JPEG on an A4 page with 40-point margins. The exported text and images are rasterized.
     *   **Save as MD:** Download the raw Markdown text you typed.
     *   **Save as TXT:** Get a plain text file.
 *   **Custom Preview Styles:** Want the preview to look a bit different? Hit the "Custom CSS" button and add your own CSS rules to tweak the appearance.
