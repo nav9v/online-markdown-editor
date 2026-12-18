@@ -1,9 +1,8 @@
-# Markdown Editor With Better Complex Math Equation Support .
+# Markdown Editor With Better Complex Math Equation Support.
 
 This is a little Markdown editor [Try here](https://nav9v.github.io/online-markdown-editor). It's designed to handle a bunch of cool stuff, making it easy to write and preview your documents.
 
 ![Preview](https://github.com/user-attachments/assets/beaf8c9e-7cd7-4a57-b9f1-78770c772f96)
-
 
 ## Unlike other Markdown preview apps, this one can render almost all LLM-generated output including math formulas, equations, and tables - directly in Markdown.
 
@@ -22,11 +21,10 @@ Quick rundown of the features:
 *   **Mermaid Diagrams:** Create flowcharts, sequence diagrams, and more directly in your Markdown using Mermaid syntax (just use a ```mermaid code block).
 *   **Footnotes:** Easily add footnotes[^1] using the standard Markdown syntax (requires `markdown-it` engine).
 *   **Download Your Work:**
-    *   **Save as PDF:** Get a PDF version of your rendered preview.
+    *   **Save as PDF:** Export your rendered preview with images and consistent page margins. The browser uses `html2canvas` (1.4.1) to capture the preview one page at a time and `jsPDF` (2.5.1) to place each capture as a JPEG on an A4 page with 40-point margins. The exported text and images are rasterized.
     *   **Save as MD:** Download the raw Markdown text you typed.
     *   **Save as TXT:** Get a plain text file.
 *   **Custom Preview Styles:** Want the preview to look a bit different? Hit the "Custom CSS" button and add your own CSS rules to tweak the appearance.
-
 
 ## How to Run It Locally 🚀
 

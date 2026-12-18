@@ -219,6 +219,7 @@ html {
 #preview-pane {
     background-color: #FEF9E1;
     color: #000;
+    container-type: size;
 }
 
 #custom-css-container {
@@ -305,6 +306,22 @@ html {
     margin-bottom: 1em;
 }
 
+#preview-content img,
+.pdf-container img {
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: auto;
+    max-width: 100%;
+    height: auto;
+}
+
+#preview-content img {
+    max-width: min(100%, 100cqw);
+    max-height: 100cqh;
+    object-fit: contain;
+    object-position: left top;
+}
+
 #preview-content a {
     color: #0366d6;
     text-decoration: none;
@@ -326,14 +343,18 @@ html {
 #preview-content a code,
 #preview-content em code,
 #preview-content strong code,
-#preview-content blockquote code {
+#preview-content blockquote code,
+.pdf-container :is(h1, h2, h3, h4, h5, h6) code {
     font-family: 'Fira Code', monospace;
     background-color: #F0EADC;
     color: #A31D1D;
     padding: 0.2em 0.4em;
     border-radius: 3px;
     font-size: 85%;
-    white-space: nowrap;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     font-weight: normal;
 }
 
@@ -344,6 +365,10 @@ html {
     border-radius: 3px;
     font-family: 'Fira Code', monospace;
     font-size: 85%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
 }
 
 #preview-content pre {
@@ -487,7 +512,8 @@ input:focus {
     outline-offset: -1px;
 }
 
-#btn-download-pdf:disabled {
+#btn-download-pdf:disabled,
+#btn-download-pdf-mobile:disabled {
     background-color: #ccc;
     cursor: wait;
 }
@@ -883,6 +909,66 @@ input:focus {
     }
 }
 
+.pdf-container {
+    position: absolute;
+    top: 0;
+    left: -9999px;
+    display: flow-root;
+    background: white;
+    color: black;
+    font-size: 12pt;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.pdf-container p {
+    margin-block: 10pt;
+}
+
+.pdf-container > :first-child {
+    margin-top: 0;
+}
+
+.pdf-container > :last-child {
+    margin-bottom: 0;
+}
+
+.pdf-container h1 {
+    font: bold 24pt Arial, sans-serif;
+}
+
+.pdf-container img {
+    vertical-align: middle;
+}
+
+.pdf-container pre,
+.pdf-container code {
+    font-size: 10pt;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-indent: 0;
+}
+
+.pdf-container pre {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #f8f8f8;
+}
+
+.pdf-container code {
+    display: inline;
+    position: static;
+    vertical-align: baseline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
 @media print {
     body {
         font-size: 11pt;
@@ -930,6 +1016,9 @@ input:focus {
 
 
 #preview-content {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
     overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: break-word;
