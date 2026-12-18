@@ -219,6 +219,7 @@ html {
 #preview-pane {
     background-color: #FEF9E1;
     color: #000;
+    container-type: size;
 }
 
 #custom-css-container {
@@ -308,8 +309,17 @@ html {
 #preview-content img,
 .pdf-container img {
     box-sizing: border-box;
+    margin-left: 0;
+    margin-right: auto;
     max-width: 100%;
     height: auto;
+}
+
+#preview-content img {
+    max-width: min(100%, 100cqw);
+    max-height: 100cqh;
+    object-fit: contain;
+    object-position: left top;
 }
 
 #preview-content a {
@@ -333,7 +343,8 @@ html {
 #preview-content a code,
 #preview-content em code,
 #preview-content strong code,
-#preview-content blockquote code {
+#preview-content blockquote code,
+.pdf-container :is(h1, h2, h3, h4, h5, h6) code {
     font-family: 'Fira Code', monospace;
     background-color: #F0EADC;
     color: #A31D1D;
@@ -791,7 +802,6 @@ input:focus {
     }
 
     #preview-content {
-        width: 100%;
         padding-bottom: 60px;
         overflow-x: auto;
     }
@@ -909,6 +919,11 @@ input:focus {
     font-size: 12pt;
     line-height: 1.4;
     overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.pdf-container p {
+    margin-block: 10pt;
 }
 
 .pdf-container > :first-child {
@@ -1001,6 +1016,9 @@ input:focus {
 
 
 #preview-content {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
     overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: break-word;

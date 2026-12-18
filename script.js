@@ -692,7 +692,7 @@ const Editor = {
             const exportImages = exportContainer.querySelectorAll('img');
             await Promise.all(Array.from(exportImages, (image, index) => {
                 const source = previewImages[index].currentSrc || image.getAttribute('src');
-                return this._preparePdfImage(image, source, captureHeight, imageUrls);
+                return this._preparePdfImage(image, source, captureWidth, captureHeight, imageUrls);
             }));
 
             if (mathJax) {
@@ -733,7 +733,7 @@ const Editor = {
         }
     },
 
-    _preparePdfImage: async function (image, source, pageHeight, imageUrls) {
+    _preparePdfImage: async function (image, source, pageWidth, pageHeight, imageUrls) {
         try {
             if (!source) throw new Error('Missing image source');
             const url = new URL(source, document.baseURI);
@@ -763,7 +763,7 @@ const Editor = {
 
             const imageAspectRatio = image.naturalWidth / image.naturalHeight;
             // Leave room for rounding the image's bounds to whole capture pixels.
-            const maxWidth = Math.max(1, Math.floor((pageHeight - 1) * imageAspectRatio));
+            const maxWidth = Math.min(pageWidth, (pageHeight - 1) * imageAspectRatio);
             image.style.maxWidth = `min(100%, ${maxWidth}px)`;
             image.style.height = 'auto';
         } catch {
